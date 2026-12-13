@@ -483,9 +483,12 @@ function syncWeek() {
     c = $('bCancel');
   if (!a || !r) return;
   const k = filmKey(r);
-  a.textContent = S.archived.includes(k) ? 'Take out of the archive' : 'Move to the archive';
-  c.textContent = S.cancelled.includes(k) ? 'Restore this screening' : 'Cancel this screening';
-  a.disabled = S.cancelled.includes(k);
+  const gone = S.cancelled.includes(k);
+  a.textContent = S.archived.includes(k) ? 'Out of archive' : 'To archive';
+  c.textContent = gone ? 'Restore week' : 'Cancel week';
+  // red only while it cancels; once cancelled it is a quiet "undo"
+  c.className = gone ? 'alt' : 'stop';
+  a.disabled = gone;
   $('weekFor').textContent = r.title + (r.dateLabel ? ', ' + r.dateLabel : '');
 }
 if (HOST) {
@@ -699,6 +702,12 @@ if (HOST) {
     send({ action: 'live', title: '' }, 'Back to the schedule.' + VIEW);
   };
 
+  // Enter in either pin box pins it
+  ['pinNote', 'pinUrl'].forEach(id =>
+    $(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('bPin').click();
+    })
+  );
   $('bPin').onclick = async () => {
     const note = $('pinNote').value.trim(),
       url = $('pinUrl').value.trim();

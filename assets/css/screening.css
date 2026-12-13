@@ -499,3 +499,122 @@ header.film h1 {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* --- Host Desk: a compact bar docked to the bottom of the window ---
+   Play is green and Cancel week is red on purpose (host only, never seen by Commoners),
+   so the two buttons that matter most can be found at a glance. */
+.card.host {
+  position: sticky;
+  bottom: 0;
+  z-index: 19;
+  margin-top: 1.25rem;
+  padding: 0.6rem 0.9rem 0.7rem;
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.5);
+}
+.host-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+}
+.card.host h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+.card.host h2::after {
+  display: none;
+}
+.host-film {
+  font: italic 1rem var(--serif);
+  color: var(--text2);
+}
+.host-msg {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--goldl);
+}
+.host-msg:empty {
+  display: none;
+}
+.card.host details {
+  margin: 0 0 0 auto;
+}
+.card.host summary {
+  min-height: 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--text2);
+}
+.card.host details[open] {
+  flex-basis: 100%;
+  margin: 0.2rem 0 0.3rem;
+}
+.host-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+  margin-top: 0.4rem;
+}
+.host-pin {
+  margin-top: 0.4rem;
+}
+.host-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.card.host button {
+  margin: 0;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.9rem;
+}
+.card.host input {
+  padding: 0.4rem 0.6rem;
+}
+.host-time {
+  width: 7.5rem;
+}
+.card.host button.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+.card.host button.go {
+  background: #2e7d46;
+  color: #fff;
+  border-color: #8fd3a5;
+  box-shadow: none;
+}
+.card.host button.stop {
+  background: #b3261e;
+  color: #fff;
+  border-color: #f3b3ab;
+  box-shadow: none;
+}
+.host-pin {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.4rem;
+}
+.host-film {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 560px) {
+  .host-row {
+    gap: 0.4rem;
+  }
+  .host-time {
+    width: 6.5rem;
+  }
+}
