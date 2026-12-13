@@ -387,3 +387,14 @@ main > .card:has(.sec-now) #tonight {
     display: none;
   }
 }
+
+/* the header closes with a fading gilt rule, so the Gallery Wall starts as its own section */
+.wrap > header {
+  padding-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+  border-bottom: 1px solid;
+  border-image: linear-gradient(90deg, var(--hair-strong), transparent 80%) 1;
+  /* keeps the portrait's outer ring on the same left edge as the text below */
+  > img {
+    margin-left: 8px;
+  }
+}
