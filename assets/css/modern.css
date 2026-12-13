@@ -1,0 +1,703 @@
+/* ============================================================================
+   2026 refresh: the same after-hours gallery, hung in a modern museum.
+   Loaded last on index and screening, so it only restyles; it changes no behaviour.
+   Brand rules kept: deep green ground, gold as trim (never a big fill), burgundy for
+   "not yet / archive", Cinzel caps for short display, Cormorant for film titles.
+   ========================================================================== */
+:root {
+  --r-lg: 22px;
+  --r-md: 14px;
+  --hair: rgba(217, 183, 101, 0.2);
+  --hair-strong: rgba(217, 183, 101, 0.42);
+  --glass: rgba(18, 28, 23, 0.72);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gilt-edge: linear-gradient(135deg, #f6e3a0, #b4852c 30%, #f2d98a 55%, #8d6420 80%, #e6c466);
+}
+@view-transition {
+  navigation: auto;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  /* calmer wall: candlelight from above, a low burgundy glow, damask barely there */
+  background-color: #080d0b;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 50% -5%, rgba(240, 210, 140, 0.13), transparent 70%),
+    radial-gradient(ellipse 120% 50% at 50% 110%, rgba(90, 31, 37, 0.3), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(0, 0, 0, 0.55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='168' viewBox='0 0 120 168'%3E%3Cdefs%3E%3Cg id='m' fill='%2333503f'%3E%0A%3Cpath d='M0 -30 C7 -20 7 -8 0 2 C-7 -8 -7 -20 0 -30Z'/%3E%0A%3Cpath d='M-2 -6 C-14 -16 -24 -10 -22 0 C-21 7 -14 8 -11 3 C-14 3 -17 0 -15 -4 C-12 -9 -8 -7 -2 -2Z'/%3E%0A%3Cpath d='M2 -6 C14 -16 24 -10 22 0 C21 7 14 8 11 3 C14 3 17 0 15 -4 C12 -9 8 -7 2 -2Z'/%3E%0A%3Crect x='-12' y='4' width='24' height='3.2' rx='1.6'/%3E%0A%3Cpath d='M0 8 C6 14 6 22 0 30 C-6 22 -6 14 0 8Z'/%3E%0A%3Cpath d='M-4 12 C-14 14 -20 22 -16 30 C-10 26 -6 20 -4 12Z'/%3E%0A%3Cpath d='M4 12 C14 14 20 22 16 30 C10 26 6 20 4 12Z'/%3E%0A%3C/g%3E%3Cpath id='d' fill='%2333503f' d='M-5 0 L0 -8 L5 0 L0 8Z'/%3E%3C/defs%3E%3Cg opacity='.13'%3E%3Cuse href='%23m' x='60' y='50'/%3E%3Cuse href='%23m' x='0' y='134'/%3E%3Cuse href='%23m' x='120' y='134'/%3E%3Cuse href='%23d' x='0' y='50'/%3E%3Cuse href='%23d' x='120' y='50'/%3E%3Cuse href='%23d' x='60' y='134'/%3E%3Ccircle cx='30' cy='92' r='2' fill='%2333503f'/%3E%3Ccircle cx='90' cy='92' r='2' fill='%2333503f'/%3E%3Ccircle cx='30' cy='8' r='2' fill='%2333503f'/%3E%3Ccircle cx='90' cy='8' r='2' fill='%2333503f'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, auto, 120px 168px;
+  padding: clamp(1rem, 3.5vw, 3rem) clamp(1rem, 4vw, 3.5rem);
+  font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1240px;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+@media (min-width: 1440px) {
+  .wrap {
+    max-width: 1320px;
+  }
+}
+::selection {
+  background: rgba(217, 183, 101, 0.35);
+  color: #fff;
+}
+
+/* ---------- header: an arched gallery niche for the Curator ---------- */
+header {
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: 0;
+}
+header > img {
+  width: 150px;
+  height: 200px;
+  border: 0;
+  border-radius: 999px 999px 12px 12px;
+  box-shadow:
+    0 0 0 1px rgba(240, 216, 144, 0.8),
+    0 0 0 7px #0b120e,
+    0 0 0 8px rgba(217, 183, 101, 0.45),
+    0 30px 60px -20px rgba(0, 0, 0, 0.9),
+    0 0 80px -10px rgba(240, 210, 140, 0.18);
+}
+h1 {
+  font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+}
+.tag {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  margin-top: 0.35rem;
+}
+
+/* ---------- buttons: quieter, tactile pills ---------- */
+button,
+.twitch {
+  border-radius: 999px;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    background-color 0.2s,
+    filter 0.2s;
+}
+.twitch,
+.card a.twitch {
+  gap: 0.55rem;
+  padding: 0.55rem 1.25rem 0.55rem 1rem;
+  font: 600 0.95rem var(--sans);
+  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #f0d890, #d9b765);
+  border: 0;
+  box-shadow:
+    0 1px 0 rgba(255, 250, 220, 0.6) inset,
+    0 10px 24px -10px rgba(217, 183, 101, 0.7);
+}
+.twitch::before {
+  /* a small "live" lamp */
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7a1f2b;
+  box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.2);
+}
+button:hover,
+.twitch:hover {
+  filter: none;
+  transform: translateY(-2px);
+}
+button:active,
+.twitch:active {
+  transform: translateY(0);
+}
+button.alt {
+  background: rgba(217, 183, 101, 0.06);
+  border-color: var(--hair-strong);
+}
+button.alt:hover {
+  background: rgba(217, 183, 101, 0.14);
+}
+
+/* ---------- cards: soft glass panels with a single gilt hairline ---------- */
+.card {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--hair);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%),
+    var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  padding: clamp(1.25rem, 2.6vw, 2rem);
+  box-shadow:
+    0 40px 80px -40px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 236, 170, 0.08);
+}
+.card::before {
+  display: none;
+}
+h2 {
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  margin-bottom: 1rem;
+  color: var(--gold);
+}
+h2::before {
+  width: 5px;
+  height: 5px;
+}
+h2::after {
+  display: none;
+}
+.meta {
+  font-weight: 400;
+}
+
+/* ---------- the Gallery Wall (home) ---------- */
+/* the wall itself is the page now, not a box on the page */
+main > .card:has(#wall) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+main > .card:has(#wall) > h2 {
+  font-size: 0.8rem;
+}
+main > .card:has(#wall) > .meta {
+  font-size: 1.05rem;
+  max-width: 60ch;
+}
+/* the "Now on view" link repeats the feature below it, so it only shows when nothing is on view */
+main > .card:has(.sec-now) #tonight {
+  display: none;
+}
+#tonight a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--hair-strong);
+  border-radius: 999px;
+  background: rgba(217, 183, 101, 0.06);
+  font-size: 1rem;
+  text-decoration: none;
+}
+#tonight a:hover {
+  background: rgba(217, 183, 101, 0.14);
+}
+.wall-sec {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+.wall-sec > h3 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.24em;
+  margin: 0 0 0.25rem;
+}
+.wall-sec > h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--hair-strong), transparent);
+}
+.wall-sec > .meta {
+  margin: 0 0 1.5rem;
+}
+
+/* modern frame: a slim gilt moulding around a dark mat, no rococo corners */
+.frame {
+  padding: 10px;
+  border-radius: 2px;
+  background: #0c1410;
+  border: 3px solid transparent;
+  border-image: var(--gilt-edge) 1;
+  box-shadow:
+    0 30px 50px -24px rgba(0, 0, 0, 0.95),
+    0 8px 16px -8px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 0 18px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  transition: box-shadow 0.35s var(--ease);
+}
+.frame::before,
+.frame::after {
+  display: none;
+}
+.frame .cover,
+.frame .ph {
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgba(240, 216, 144, 0.35);
+  transition:
+    transform 0.6s var(--ease),
+    filter 0.4s;
+}
+.ph {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(240, 216, 144, 0.08), transparent 60%),
+    linear-gradient(160deg, #3a1418, #22090c);
+  font: 600 1.05rem/1.25 var(--serif);
+  letter-spacing: 0;
+  color: var(--goldl);
+}
+
+/* the wall grid */
+.wall {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: clamp(2rem, 4vw, 3rem) clamp(1.25rem, 2.5vw, 2rem);
+}
+.wall li {
+  padding: 0;
+}
+.wall a {
+  color: var(--text);
+  transition: transform 0.35s var(--ease);
+}
+.wall a:hover,
+.wall a:focus-visible {
+  transform: translateY(-6px);
+}
+.wall a:hover .frame,
+.wall a:focus-visible .frame {
+  box-shadow:
+    0 44px 60px -26px rgba(0, 0, 0, 0.95),
+    0 0 50px -12px rgba(240, 210, 140, 0.35),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    inset 0 0 18px rgba(0, 0, 0, 0.7);
+}
+.wall a:hover .cover,
+.wall a:focus-visible .cover {
+  transform: scale(1.035);
+}
+
+/* caption: a museum wall label instead of a gold plaque */
+.wall .cap {
+  clip-path: none;
+  filter: none;
+  background: none;
+  margin: 1.1rem 0 0;
+  padding: 0 0 0 0.9rem;
+  align-items: flex-start;
+  text-align: left;
+  border-left: 1px solid var(--hair-strong);
+}
+.wall .cap::before,
+.wall .cap::after {
+  display: none;
+}
+.wall .cap .d,
+.wall .cap .n {
+  text-shadow: none;
+}
+.wall .cap .d {
+  font: 700 0.7rem var(--display);
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+.wall .cap .n {
+  font: 600 1.35rem/1.15 var(--serif);
+  letter-spacing: 0;
+  color: var(--text);
+  margin: 0.3rem 0 0.3rem;
+}
+.wall a:hover .cap .n {
+  color: var(--goldl);
+}
+.cap .m {
+  color: var(--text2);
+  font-size: 0.85rem;
+  margin-bottom: 0.65rem;
+}
+.cap .badge {
+  margin-top: auto;
+}
+
+/* badges: outlined, with a lamp for what is live */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 600 0.68rem var(--sans);
+  letter-spacing: 0.14em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(217, 183, 101, 0.08);
+  color: var(--goldl);
+  border: 1px solid var(--hair-strong);
+}
+.badge.now {
+  background: rgba(240, 216, 144, 0.14);
+  color: #fff3c8;
+  border-color: rgba(240, 216, 144, 0.7);
+}
+.badge.now::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0d890;
+  box-shadow: 0 0 0 0 rgba(240, 216, 144, 0.7);
+  animation: lamp 2.4s ease-out infinite;
+}
+.badge.soon {
+  background: rgba(90, 31, 37, 0.35);
+  color: #f3e3df;
+  border-color: rgba(233, 201, 196, 0.3);
+}
+.badge.later {
+  background: transparent;
+  color: var(--text2);
+  border: 1px dashed rgba(199, 184, 172, 0.35);
+  box-shadow: none;
+}
+@keyframes lamp {
+  0% {
+    box-shadow: 0 0 0 0 rgba(240, 216, 144, 0.7);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 9px rgba(240, 216, 144, 0);
+  }
+}
+
+/* ---------- Now on View: one feature exhibit, poster beside a large label ---------- */
+.sec-now .wall {
+  grid-template-columns: 1fr;
+}
+.sec-now .wall li.lit {
+  padding-top: 0;
+}
+.sec-now .wall li a {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--hair);
+  background:
+    radial-gradient(ellipse 45% 80% at 18% 0%, rgba(255, 220, 150, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent),
+    var(--glass);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.9);
+}
+.sec-now .wall a:hover,
+.sec-now .wall a:focus-visible {
+  transform: none;
+}
+.sec-now .wall .cap {
+  margin: 0;
+  padding: 0 0 0 clamp(1rem, 2vw, 1.75rem);
+  align-self: center;
+}
+.sec-now .wall .cap .d {
+  font-size: 0.78rem;
+}
+.sec-now .wall .cap .n {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.05;
+  text-wrap: balance;
+  margin: 0.6rem 0 0.75rem;
+}
+.sec-now .cap .m {
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+.sec-now .cap .badge {
+  margin-top: 0;
+  font-size: 0.75rem;
+  order: -1;
+  margin-bottom: 1.1rem;
+}
+.sec-now .cap::after {
+  /* the call to action under the label */
+  display: inline-flex;
+  position: static;
+  transform: none;
+  content: 'Enter the screening room \2192';
+  margin-top: 0.25rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  font: 600 0.95rem var(--sans);
+  color: #1f160a;
+  background: linear-gradient(180deg, #f0d890, #d9b765);
+  transition: transform 0.25s var(--ease);
+}
+.sec-now .wall a:hover .cap::after {
+  transform: translateX(4px);
+}
+/* the brass picture light now hangs over the poster column */
+.sec-now .wall li.lit::before,
+.sec-now .wall li.lit::after {
+  left: calc(clamp(1.25rem, 3vw, 2.5rem) + min(150px, 15vw));
+}
+.sec-now .wall li.lit::before {
+  top: calc(clamp(1.25rem, 3vw, 2.5rem) - 8px);
+  width: 150px;
+}
+.sec-now .wall li.lit::after {
+  display: none;
+}
+.sec-now .wall li.lit a::before {
+  left: clamp(1.25rem, 3vw, 2.5rem);
+  right: auto;
+  width: min(300px, 40%);
+  top: clamp(1.25rem, 3vw, 2.5rem);
+  height: 70%;
+}
+.sec-now .wall li.lit a::after {
+  display: none;
+}
+
+/* ---------- From the Archive: the burgundy drawer, quieter ---------- */
+.sec-past {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(122, 43, 50, 0.25), transparent 70%),
+    linear-gradient(180deg, rgba(42, 12, 16, 0.85), rgba(20, 8, 10, 0.85));
+  border: 1px solid rgba(122, 43, 50, 0.55);
+}
+.sec-past > h3 {
+  color: var(--brassl);
+}
+.sec-past .wall {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2rem 1.5rem;
+}
+.sec-past .frame {
+  padding: 7px;
+  filter: saturate(0.5) brightness(0.8);
+}
+.sec-past .wall .cap {
+  margin: 0.85rem 0 0;
+  padding: 0 0 0 0.75rem;
+  background: none;
+  border: 0;
+  border-left: 1px solid rgba(210, 173, 95, 0.35);
+  border-radius: 0;
+  box-shadow: none;
+}
+.sec-past .wall .cap .d {
+  font: 700 0.65rem var(--display);
+  letter-spacing: 0.16em;
+  color: var(--brassl);
+  transform: none;
+}
+.sec-past .wall .cap .n {
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+/* ---------- gentle motion: posters rise into place as you scroll ---------- */
+@supports (animation-timeline: view()) {
+  .wall li {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* ---------- film page ---------- */
+.back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  line-height: 1;
+  padding: 0 1rem;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: rgba(18, 28, 23, 0.6);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+.back:hover {
+  background: rgba(217, 183, 101, 0.12);
+}
+header.film .frame {
+  width: 210px;
+  height: 300px;
+  padding: 10px;
+}
+header.film h1 {
+  /* film titles in Cormorant, mixed case: long titles stay readable */
+  font: 600 clamp(2.1rem, 4.6vw, 3.6rem) / 1.05 var(--serif);
+  letter-spacing: -0.005em;
+  text-transform: none;
+  text-wrap: balance;
+}
+.kick {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  margin-bottom: 0.75rem;
+}
+.cameo {
+  width: 30px;
+  height: 30px;
+  border-width: 1px;
+}
+
+/* the clock: a glass bar that docks to the top as you scroll */
+.clock {
+  top: 0.75rem;
+  border-radius: var(--r-lg);
+  border-color: rgba(240, 210, 140, 0.4);
+  background:
+    radial-gradient(ellipse 40% 120% at 0% 50%, rgba(240, 210, 140, 0.1), transparent 70%),
+    rgba(14, 24, 19, 0.82);
+  padding: 1rem 1.75rem;
+  margin-bottom: 0;
+}
+.clock h2 {
+  font-size: 0.72rem;
+}
+.clock #time {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.clock #state {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.howto {
+  margin: 0;
+}
+main.grid {
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+main .stack {
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+.facts dt {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+}
+.tile {
+  border-radius: var(--r-md);
+  border-color: var(--hair);
+}
+.chip {
+  padding: 0.45rem 1rem;
+  border-color: var(--hair-strong);
+  font-size: 0.92rem;
+  transition: background-color 0.2s;
+}
+.slip {
+  border-radius: 6px;
+  transform: rotate(-0.4deg);
+}
+.tools {
+  gap: 0;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 4px;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  background: rgba(0, 0, 0, 0.2);
+}
+.tools button {
+  border: 0;
+  border-radius: 8px;
+  margin: 0;
+  background: transparent;
+}
+.tools button:hover,
+.tools button[aria-pressed='true'] {
+  background: rgba(217, 183, 101, 0.16);
+  transform: none;
+}
+#notes {
+  border-radius: var(--r-md);
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 720px) {
+  .sec-now .wall li a {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .sec-now .wall .frame {
+    width: min(240px, 70vw);
+  }
+  .sec-now .wall .cap {
+    padding: 0;
+    border-left: 0;
+    align-items: center;
+    text-align: center;
+  }
+  .sec-now .wall li.lit::before {
+    left: 50%;
+  }
+  .sec-now .wall li.lit a::before {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(240px, 70vw);
+  }
+}
+@media (max-width: 560px) {
+  header > img {
+    width: 92px;
+    height: 124px;
+  }
+  .wall {
+    gap: 2rem 1rem;
+  }
+  .wall .frame {
+    padding: 6px;
+  }
+  .wall .cap {
+    margin: 0.75rem 0 0;
+    padding: 0 0 0 0.6rem;
+  }
+  .wall .cap .n {
+    font-size: 1.08rem;
+  }
+  .sec-now .wall .cap .n {
+    font-size: 1.9rem;
+  }
+  header.film .frame {
+    width: 104px;
+    height: 150px;
+    padding: 6px;
+  }
+  header.film h1 {
+    font-size: 1.65rem;
+  }
+  .clock {
+    padding: 0.7rem 1rem;
+  }
+}
+
+/* the docked bars sit over content, so they stay nearly solid for legibility */
+.card.host,
+.clock {
+  background-color: rgba(12, 20, 16, 0.94);
+}
+.card.host {
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+/* phones: two posters per row */
+@media (max-width: 560px) {
+  .wall,
+  .sec-past .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
