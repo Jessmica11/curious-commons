@@ -21,7 +21,7 @@ _redirects       sends the old image addresses to their new home in assets/
 | Page | What it is |
 | --- | --- |
 | `index` | The Gallery Wall: Now on View, Opening Soon, Future exhibitions and From the Archive. |
-| `screening` | A film's own page: the watch-party clock, where to watch, pinned links, notes, and the Host Desk (add `?host` to the address). Film addresses use the title with dashes, e.g. `screening.html?show=fahrenheit-11-9`; older `%20` links still open the right film. |
+| `screening` | A film's own page: the watch-party clock, where to watch, pinned links, notes, and the Host Desk (add `?host` to the address). Film addresses use the title with dashes, e.g. `screening.html?show=fahrenheit-11-9`; older `%20` links still open the right film. On screening day the film goes on view by itself at 2:45 PM Eastern (change `DOORS` at the top of `assets/js/commons.js` to move it). |
 | `overlay` | OBS Browser Source: the watch-party clock. Options are listed at the top of `overlay.html`. |
 | `board` | OBS Browser Source: Where To Watch and the latest pinned links. Options are listed at the top of `board.html`. |
 

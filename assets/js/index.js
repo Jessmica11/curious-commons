@@ -13,7 +13,8 @@ import {
   parseSchedule,
   SCHEDULE_TAB,
   isLater,
-  filmPath
+  filmPath,
+  doorsKey
 } from './commons.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -123,7 +124,8 @@ function render() {
   }
 }
 // Now Showing comes from the host's Play/Reset (Netlify function); the sheet's Live tab is only a fallback
-let listsChanged = false;
+let listsChanged = false,
+  lastDoors = '';
 async function liveTitle() {
   const fn = await getLive();
   if (fn) {
@@ -141,9 +143,11 @@ async function liveTitle() {
 async function refreshLive() {
   if (document.hidden || !S.rows.length) return;
   const t = await liveTitle();
-  if ((t != null && t !== S.liveTitle) || listsChanged) {
+  const doors = doorsKey();
+  if ((t != null && t !== S.liveTitle) || listsChanged || doors !== lastDoors) {
     if (t != null) S.liveTitle = t;
     listsChanged = false;
+    lastDoors = doors;
     render();
   }
 }

@@ -91,7 +91,8 @@ function pickNext() {
   if (!S.rows.length) return;
   S.liveTitle = '';
   const n = autoPick();
-  nextFilm = n && when(n) === 'soon' ? n.title : '';
+  // from 2:45 PM Eastern the day's film is already on view, and is still the one to name
+  nextFilm = n && (when(n) === 'soon' || when(n) === 'now') ? n.title : '';
   draw();
 }
 async function loadNext() {

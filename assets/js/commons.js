@@ -143,7 +143,37 @@ export function when(r) {
   if (S.archived.includes(k)) return 'past';
   const lt = (S.liveTitle || '').toLowerCase();
   if (lt && r.title.toLowerCase() === lt) return 'now';
+  // the doors open on their own at 2:45 PM Eastern on screening day, unless the host has put another film on view
+  if (!lt && doorsOpen(r)) return 'now';
   return r.date && r.date < midnight() ? 'past' : 'soon';
+}
+/* --- doors open: screening day, from 2:45 PM Eastern until midnight Eastern --- */
+// Change these to move the time. America/New_York follows daylight saving by itself.
+export const DOORS = { zone: 'America/New_York', hour: 14, minute: 45 };
+const zoned = new Intl.DateTimeFormat('en-CA', {
+  timeZone: DOORS.zone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+});
+// today's date and time where the stream is, e.g. { date: '2026-12-20', mins: 885 }
+export function streamNow(at = new Date()) {
+  const p = Object.fromEntries(zoned.formatToParts(at).map(x => [x.type, x.value]));
+  return { date: p.year + '-' + p.month + '-' + p.day, mins: +p.hour * 60 + +p.minute };
+}
+// which films have their doors open right now; pages redraw when this changes (at 2:45 PM and at midnight)
+export const doorsKey = () =>
+  S.rows
+    .filter(r => doorsOpen(r))
+    .map(filmKey)
+    .join();
+export function doorsOpen(r, at) {
+  if (!r.date) return false;
+  const n = streamNow(at);
+  return n.date === iso(r.date) && n.mins >= DOORS.hour * 60 + DOORS.minute;
 }
 /* --- film addresses --- */
 // "Summer of Soul (...Or, When the Revolution Could Not Be Televised)" -> "summer-of-soul-or-when-the-revolution-could-not-be-televised"

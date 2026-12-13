@@ -21,7 +21,8 @@ import {
   isLater,
   slug,
   filmKey,
-  filmPath
+  filmPath,
+  doorsKey
 } from './commons.js';
 
 window.onEnriched = r => {
@@ -421,6 +422,12 @@ async function refreshLive(force) {
       changed = true;
     }
     if (fn && fn.listsChanged && Date.now() > (S.hold || 0)) changed = true;
+    // 2:45 PM Eastern on screening day: the film goes on view by itself
+    const doors = doorsKey();
+    if (doors !== S.doors) {
+      S.doors = doors;
+      changed = true;
+    }
     if (!S.override) S.clock = parseClock(lv.clock);
     if (S.rows.length && !S.manualPick) {
       const n = autoPick();
