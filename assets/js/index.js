@@ -12,7 +12,9 @@ import {
   cell,
   parseSchedule,
   SCHEDULE_TAB,
-  isLater
+  isLater,
+  filmPath,
+  doorsKey
 } from './commons.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -80,7 +82,7 @@ function render() {
       const li = document.createElement('li'),
         a = document.createElement('a'),
         cap = el('span', null, 'cap');
-      a.href = 'screening.html?show=' + encodeURIComponent(r.title);
+      a.href = filmPath(r);
       cap.append(
         el('span', r.dateLabel, 'd'),
         el('span', r.title, 'n'),
@@ -109,7 +111,7 @@ function render() {
   const next = S.rows.length ? autoPick() : null,
     t = $('tonight');
   t.textContent = '';
-  if (next && when(next) !== 'past') {
+  if (next && (when(next) === 'now' || when(next) === 'soon')) {
     const a = el(
       'a',
       (when(next) === 'now' ? 'Now on view: ' : 'Opening soon: ') +
@@ -117,14 +119,19 @@ function render() {
         (when(next) === 'soon' && next.dateLabel ? ' \u00b7 ' + next.dateLabel : '') +
         ' \u2192'
     );
-    a.href = 'screening.html?show=' + encodeURIComponent(next.title);
+    a.href = filmPath(next);
     t.append(a);
   }
 }
 // Now Showing comes from the host's Play/Reset (Netlify function); the sheet's Live tab is only a fallback
+let listsChanged = false,
+  lastDoors = '';
 async function liveTitle() {
   const fn = await getLive();
-  if (fn) return fn.title || '';
+  if (fn) {
+    listsChanged = listsChanged || fn.listsChanged;
+    return fn.title || '';
+  }
   try {
     const t = await load(LIVE_TAB, /clock|now playing/i),
       r = (t.rows[0] && t.rows[0].c) || [];
@@ -136,8 +143,11 @@ async function liveTitle() {
 async function refreshLive() {
   if (document.hidden || !S.rows.length) return;
   const t = await liveTitle();
-  if (t != null && t !== S.liveTitle) {
-    S.liveTitle = t;
+  const doors = doorsKey();
+  if ((t != null && t !== S.liveTitle) || listsChanged || doors !== lastDoors) {
+    if (t != null) S.liveTitle = t;
+    listsChanged = false;
+    lastDoors = doors;
     render();
   }
 }

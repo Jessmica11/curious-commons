@@ -185,35 +185,59 @@
         </section>
       </main>
 
+      <!-- Host Desk: docked to the bottom of the window so every control and the pin form stay in sight -->
       <section class="card host" id="hostpanel" hidden aria-labelledby="hosth">
-        <h2 id="hosth">Host Desk (only you see this)</h2>
-        <p id="hostMsg" class="meta" role="status"></p>
-        <details id="connect">
-          <summary>Host password (one-time setup)</summary>
-          <label for="cfgKey">The HOST_PASSWORD you set in Netlify</label>
-          <input id="cfgKey" type="password" autocomplete="current-password" />
-          <button id="bSaveCfg" type="button">Save in this browser</button>
-        </details>
-        <p><button id="bTestCfg" type="button" class="alt">Test connection</button></p>
-        <div class="grid">
-          <div>
-            <h3>Clock</h3>
-            <label for="setT">Start at (hh:mm:ss, optional)</label>
-            <input id="setT" placeholder="00:32:10" inputmode="numeric" />
-            <button id="bPlay" type="button">Play</button
-            ><button id="bPause" class="alt" type="button">Pause</button
-            ><button id="bReset" class="alt" type="button">Reset</button>
-            <h3>Live screening</h3>
-            <p>The date picks the film automatically. Use these to override it.</p>
-            <button id="bGoLive" type="button">Put this film on view</button
-            ><button id="bUnlive" class="alt" type="button">Back to the schedule</button>
+        <div class="host-top">
+          <h2 id="hosth">Host desk</h2>
+          <span id="weekFor" class="host-film">this film</span>
+          <p id="hostMsg" class="host-msg" role="status"></p>
+          <details id="connect">
+            <summary>Password</summary>
+            <label for="cfgKey">The HOST_PASSWORD you set in Netlify</label>
+            <input id="cfgKey" type="password" autocomplete="current-password" />
+            <button id="bSaveCfg" type="button">Save in this browser</button
+            ><button id="bTestCfg" type="button" class="alt">Test connection</button>
+          </details>
+        </div>
+        <div class="host-row">
+          <div class="host-group" role="group" aria-label="Watch-party clock">
+            <label for="setT" class="sr">Start the clock at (hh:mm:ss, optional)</label>
+            <input
+              id="setT"
+              class="host-time"
+              placeholder="00:32:10"
+              inputmode="numeric"
+              title="Optional: type a time, then press play to start from there"
+            />
+            <button id="bPlay" type="button" class="icon go" aria-label="Play" title="Play: starts the clock and puts this film on view">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            </button
+            ><button id="bPause" type="button" class="icon alt" aria-label="Pause" title="Pause the clock">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>
+            </button
+            ><button id="bReset" type="button" class="icon alt" aria-label="Reset" title="Reset: clears the clock and takes the film off view">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /><path d="M4 4v6h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
           </div>
-          <div>
-            <h3>Pin a link</h3>
-            <label for="pinNote">What is it?</label><input id="pinNote" />
-            <label for="pinUrl">Link</label><input id="pinUrl" type="url" placeholder="https://" />
-            <button id="bPin" type="button">Pin it</button>
+          <div class="host-group" role="group" aria-label="What is on view">
+            <button id="bGoLive" type="button" class="alt" title="Make this film the one on view for everyone, whatever the date">Show this film now</button
+            ><button id="bUnlive" type="button" class="alt" title="Stop showing a chosen film and let the date pick what is on view">Follow the schedule</button>
           </div>
+          <div class="host-group" role="group" aria-label="This week">
+            <button id="bArchive" type="button" class="alt" title="After the stream: stops the clock and files the film under From the Archive">
+              To archive
+            </button
+            ><button id="bCancel" type="button" class="stop" title="This week can't go ahead: takes the film off the Gallery Wall">
+              Cancel week
+            </button>
+          </div>
+        </div>
+        <div class="host-pin" role="group" aria-label="Pin a link">
+          <label for="pinNote" class="sr">What is it?</label>
+          <input id="pinNote" placeholder="What is it?" />
+          <label for="pinUrl" class="sr">Link</label>
+          <input id="pinUrl" type="url" placeholder="https://" />
+          <button id="bPin" type="button">Pin it</button>
         </div>
       </section>
       <footer>

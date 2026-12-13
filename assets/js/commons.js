@@ -8,7 +8,16 @@ export const SCHEDULE_TAB = 'Weekly Schedule',
   PINS_TAB = 'Pins';
 export const $ = id => document.getElementById(id),
   HOST = new URLSearchParams(location.search).has('host');
-export const S = { rows: [], cur: null, liveTitle: '', pins: [], clock: null, override: false };
+export const S = {
+  rows: [],
+  cur: null,
+  liveTitle: '',
+  pins: [],
+  clock: null,
+  override: false,
+  cancelled: [],
+  archived: []
+};
 
 /* --- sheet loading via <script> (works from a local file, no CORS) --- */
 export function load(tab, need) {
@@ -127,10 +136,73 @@ export const midnight = () => {
 // More than a week away, or no date yet: a Future exhibition. Counted in calendar days so next week's film,
 // exactly 7 days out on screening day, is not also "Opening soon" (and daylight-saving changes cannot tip it).
 export const isLater = r => !r.date || Math.round((r.date - midnight()) / DAY) >= 7;
+// The host can cancel a week ('cancelled': left off the wall) or file a film in the archive early ('past').
 export function when(r) {
+  const k = filmKey(r);
+  if (S.cancelled.includes(k)) return 'cancelled';
+  if (S.archived.includes(k)) return 'past';
   const lt = (S.liveTitle || '').toLowerCase();
   if (lt && r.title.toLowerCase() === lt) return 'now';
+  // the doors open on their own at 2:45 PM Eastern on screening day, unless the host has put another film on view
+  if (!lt && doorsOpen(r)) return 'now';
   return r.date && r.date < midnight() ? 'past' : 'soon';
+}
+/* --- doors open: screening day, from 2:45 PM Eastern until midnight Eastern --- */
+// Change these to move the time. America/New_York follows daylight saving by itself.
+export const DOORS = { zone: 'America/New_York', hour: 14, minute: 45 };
+const zoned = new Intl.DateTimeFormat('en-CA', {
+  timeZone: DOORS.zone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23'
+});
+// today's date and time where the stream is, e.g. { date: '2026-12-20', mins: 885 }
+export function streamNow(at = new Date()) {
+  const p = Object.fromEntries(zoned.formatToParts(at).map(x => [x.type, x.value]));
+  return { date: p.year + '-' + p.month + '-' + p.day, mins: +p.hour * 60 + +p.minute };
+}
+// which films have their doors open right now; pages redraw when this changes (at 2:45 PM and at midnight)
+export const doorsKey = () =>
+  S.rows
+    .filter(r => doorsOpen(r))
+    .map(filmKey)
+    .join();
+export function doorsOpen(r, at) {
+  if (!r.date) return false;
+  const n = streamNow(at);
+  return n.date === iso(r.date) && n.mins >= DOORS.hour * 60 + DOORS.minute;
+}
+/* --- film addresses --- */
+// "Summer of Soul (...Or, When the Revolution Could Not Be Televised)" -> "summer-of-soul-or-when-the-revolution-could-not-be-televised"
+// Accents are kept as plain letters, "&" becomes "and", and any other punctuation is dropped.
+export const slug = t =>
+  String(t || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/['\u2018\u2019]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+export const filmPath = r => 'screening.html?show=' + slug(r.title);
+// One screening = one film on one date, so a film moved to a later week in the Sheet is not still cancelled
+const iso = d =>
+  d
+    ? d.getFullYear() +
+      '-' +
+      String(d.getMonth() + 1).padStart(2, '0') +
+      '-' +
+      String(d.getDate()).padStart(2, '0')
+    : '';
+export const filmKey = r => slug(r.title) + '@' + (iso(r.date) || r.dateLabel);
+// Copies the host's cancelled and archived lists from the Netlify function into S
+export function applyLists(d) {
+  if (!d) return;
+  S.cancelled = Array.isArray(d.cancelled) ? d.cancelled : [];
+  S.archived = Array.isArray(d.archived) ? d.archived : [];
 }
 /* --- live state (clock, Now Showing, pins) from the Netlify function; used by every page --- */
 export const LIVE_FN = '/.netlify/functions/live';
@@ -139,16 +211,28 @@ export async function getLive() {
     const r = await fetch(LIVE_FN, { cache: 'no-store' });
     if (!r.ok) return null;
     const d = await r.json();
-    return d && !d.error ? d : null;
+    if (!d || d.error) return null;
+    // d.listsChanged tells a page to redraw when the host has just cancelled or archived a film
+    const before = JSON.stringify([S.cancelled, S.archived]);
+    applyLists(d);
+    d.listsChanged = before !== JSON.stringify([S.cancelled, S.archived]);
+    return d;
   } catch (e) {
     return null;
   }
 }
 export function autoPick() {
   const want = new URLSearchParams(location.search).get('show');
+  // matches the new address (?show=fahrenheit-11-9) and old ones (?show=Fahrenheit%2011%2F9) alike
   if (want) {
-    const m = S.rows.find(r => r.title === want);
-    if (m) return m;
+    const w = slug(want),
+      m = S.rows.filter(r => r.title === want || slug(r.title) === w);
+    // the same film can be on the schedule twice: prefer the showing that is on now or coming up
+    const pick =
+      m.find(r => when(r) === 'now') ||
+      m.filter(r => when(r) === 'soon').sort((a, b) => (a.date || 1e15) - (b.date || 1e15))[0] ||
+      m[m.length - 1];
+    if (pick) return pick;
   }
   const now = S.rows.find(r => when(r) === 'now');
   if (now) return now;

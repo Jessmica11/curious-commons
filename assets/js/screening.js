@@ -18,7 +18,11 @@ import {
   parseSchedule,
   SCHEDULE_TAB,
   LIVE_FN,
-  isLater
+  isLater,
+  slug,
+  filmKey,
+  filmPath,
+  doorsKey
 } from './commons.js';
 
 window.onEnriched = r => {
@@ -30,11 +34,32 @@ function renderDoc() {
     box = $('doc');
   box.textContent = '';
   if (!r) return;
+  if (when(r) === 'cancelled') {
+    const n = el(
+      'p',
+      'This screening has been called off. The reading room will be open again soon. ',
+      'called-off'
+    );
+    const a = el('a', 'See what is opening next');
+    a.href = './';
+    n.append(a);
+    box.append(n);
+  }
+  if (HOST) syncWeek();
   $('nowh').textContent = {
     now: 'Now on View',
     soon: isLater(r) ? 'Future Exhibition' : 'Opening Soon',
-    past: 'From the Archive'
+    past: 'From the Archive',
+    cancelled: 'Not Showing This Week'
   }[when(r)];
+  // an old address (?show=Fahrenheit%2011%2F9) is quietly tidied to the new one (?show=fahrenheit-11-9)
+  {
+    const q = new URLSearchParams(location.search);
+    if (q.has('show') && q.get('show') !== slug(r.title)) {
+      q.set('show', slug(r.title));
+      history.replaceState(null, '', location.pathname + '?' + q.toString().replace(/=(&|$)/g, '$1'));
+    }
+  }
   // the watch-party clock only belongs on the Now Showing film; the host still sees it everywhere, to run the desk
   const live = when(r) === 'now';
   document.querySelector('.clock').hidden = !live && !HOST;
@@ -60,7 +85,7 @@ function renderDoc() {
   document.title = r.title + ' · The Curiosity Commons';
   {
     const d = (r.desc || '').replace(/\s+/g, ' ').trim(),
-      u = location.origin + '/screening.html?show=' + encodeURIComponent(r.title),
+      u = location.origin + '/' + filmPath(r),
       meta =
         (r.year ? r.title + ' (' + r.year + ')' : r.title) +
         ' at The Curiosity Commons: where to watch, the watch-party clock and research links.' +
@@ -95,7 +120,7 @@ function renderDoc() {
   const facts = el('dl', null, 'facts');
   const fact = (label, value) => value && facts.append(el('dt', label), el('dd', value));
   fact(
-    { now: 'On view', soon: 'Opening', past: 'Shown' }[when(r)],
+    { now: 'On view', soon: 'Opening', past: 'Shown', cancelled: 'Was planned for' }[when(r)],
     r.date ? longDate(r.date) : r.dateLabel
   );
   fact('Released', r.year);
@@ -396,6 +421,13 @@ async function refreshLive(force) {
       S.manualPick = false;
       changed = true;
     }
+    if (fn && fn.listsChanged && Date.now() > (S.hold || 0)) changed = true;
+    // 2:45 PM Eastern on screening day: the film goes on view by itself
+    const doors = doorsKey();
+    if (doors !== S.doors) {
+      S.doors = doors;
+      changed = true;
+    }
     if (!S.override) S.clock = parseClock(lv.clock);
     if (S.rows.length && !S.manualPick) {
       const n = autoPick();
@@ -444,6 +476,21 @@ async function init() {
 }
 
 /* --- host desk --- */
+// labels the This week buttons for the film open on the page
+function syncWeek() {
+  const r = S.cur,
+    a = $('bArchive'),
+    c = $('bCancel');
+  if (!a || !r) return;
+  const k = filmKey(r);
+  const gone = S.cancelled.includes(k);
+  a.textContent = S.archived.includes(k) ? 'Out of archive' : 'To archive';
+  c.textContent = gone ? 'Restore week' : 'Cancel week';
+  // red only while it cancels; once cancelled it is a quiet "undo"
+  c.className = gone ? 'alt' : 'stop';
+  a.disabled = gone;
+  $('weekFor').textContent = r.title + (r.dateLabel ? ', ' + r.dateLabel : '');
+}
 if (HOST) {
   $('hostpanel').hidden = false;
   const KEYNAME = 'cc_host_key';
@@ -584,6 +631,56 @@ if (HOST) {
     );
   };
 
+  // This week: cancel a screening, or file it in the archive once the stream is over
+  const mark = async (action, on, ok) => {
+    const r = S.cur;
+    if (!r) return;
+    const k = filmKey(r),
+      list = action === 'cancel' ? 'cancelled' : 'archived',
+      other = list === 'cancelled' ? 'archived' : 'cancelled';
+    const undo = { cancelled: S.cancelled, archived: S.archived, title: S.liveTitle, clock: S.clock };
+    S[list] = S[list].filter(x => x !== k);
+    if (on) {
+      S[list] = [...S[list], k];
+      S[other] = S[other].filter(x => x !== k);
+      if (S.liveTitle.toLowerCase() === r.title.toLowerCase()) {
+        S.liveTitle = '';
+        S.override = true;
+        S.clock = null;
+      }
+    }
+    S.manualPick = true; // stay on this film's page, so the host can undo it
+    S.hold = Date.now() + 30000;
+    renderDoc();
+    tick();
+    if (!(await send({ action, film: k, on, title: r.title }, ok + VIEW))) {
+      Object.assign(S, undo);
+      renderDoc();
+    }
+  };
+  $('bArchive').onclick = () => {
+    if (!S.cur) return;
+    const on = !S.archived.includes(filmKey(S.cur));
+    mark(
+      'archive',
+      on,
+      on
+        ? 'Filed under From the Archive. The clock is cleared.'
+        : 'Taken back out of the archive. It follows its date again.'
+    );
+  };
+  $('bCancel').onclick = () => {
+    if (!S.cur) return;
+    const on = !S.cancelled.includes(filmKey(S.cur));
+    mark(
+      'cancel',
+      on,
+      on
+        ? 'Screening cancelled. It is off the Gallery Wall.'
+        : 'Screening restored. It is back on the schedule.'
+    );
+  };
+
   $('bGoLive').onclick = () => {
     if (!S.cur) return;
     S.liveTitle = S.cur.title;
@@ -605,6 +702,12 @@ if (HOST) {
     send({ action: 'live', title: '' }, 'Back to the schedule.' + VIEW);
   };
 
+  // Enter in either pin box pins it
+  ['pinNote', 'pinUrl'].forEach(id =>
+    $(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('bPin').click();
+    })
+  );
   $('bPin').onclick = async () => {
     const note = $('pinNote').value.trim(),
       url = $('pinUrl').value.trim();
@@ -869,11 +972,8 @@ try {
 } catch (e) {}
 
 /* --- take it home --- */
-const slug = t =>
-  t
-    .replace(/[^a-z0-9]+/gi, '-')
-    .replace(/^-|-$/g, '')
-    .toLowerCase() || 'notes';
+// download names use the same slug as the film's address
+const fileName = t => slug(t) || 'notes';
 function parts() {
   const r = S.cur;
   if (!r) return null;
@@ -940,7 +1040,7 @@ $('exWord').onclick = () => {
   const p = parts();
   if (!p) return;
   download(
-    slug(p.r.title) + '-notes.doc',
+    fileName(p.r.title) + '-notes.doc',
     'application/msword',
     '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' +
       esc(p.r.title) +
@@ -968,7 +1068,7 @@ $('exTxt').onclick = () => {
     L.push((x.time ? '[' + x.time + '] ' : '') + x.note + (x.url ? ' - ' + x.url : ''))
   );
   if (!p.pins.length) L.push('(none)');
-  download(slug(p.r.title) + '-notes.txt', 'text/plain', L.join('\n'));
+  download(fileName(p.r.title) + '-notes.txt', 'text/plain', L.join('\n'));
   note('Text file downloaded.');
 };
 $('exPdf').onclick = () => {
