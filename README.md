@@ -6,7 +6,17 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. Upload a ch
 
 ## Pages
 
-Each page is three files with the same name: the markup (`.html`), its styles (`.css`) and its behaviour (`.js`).
+Each page is three files with the same name: the markup (`.html`, at the top level so addresses like `/screening.html` stay the same), its styles (`assets/css/`) and its behaviour (`assets/js/`).
+
+```
+index.html, screening.html, overlay.html, board.html   the pages
+assets/css/      styles, one file per page plus commons.css
+assets/js/       behaviour, one file per page plus commons.js
+assets/images/   the portrait and the link-preview picture
+assets/icons/    favicons and the home-screen icon
+netlify/functions/   the server code (see below)
+_redirects       sends the old image addresses to their new home in assets/
+```
 
 | Page | What it is |
 | --- | --- |
@@ -17,8 +27,8 @@ Each page is three files with the same name: the markup (`.html`), its styles (`
 
 ## Shared files
 
-- `commons.css`: the colours, fonts, cards, buttons, frames and checkout slip used on every page. Colours are named at the top (`--gold`, `--leather`, `--burgundy` and so on).
-- `commons.js`: shared code. It reads the schedule from the Google Sheet, reads the live clock, film and pins from Netlify, and provides small helpers. Each page imports only the parts it uses, for example `import { $, el, S } from './commons.js';`. The Sheet ID and Twitch channel name are set at the top.
+- `assets/css/commons.css`: the colours, fonts, cards, buttons, frames and checkout slip used on every page. Colours are named at the top (`--gold`, `--leather`, `--burgundy` and so on).
+- `assets/js/commons.js`: shared code. It reads the schedule from the Google Sheet, reads the live clock, film and pins from Netlify, and provides small helpers. Each page imports only the parts it uses, for example `import { $, el, S } from './commons.js';`. The Sheet ID and Twitch channel name are set at the top.
 
 ## Netlify functions (`netlify/functions/`)
 
@@ -29,7 +39,7 @@ To set a score by hand, add a column headed **Rotten Tomatoes** (or **RT score**
 
 ## Images and icons
 
-`profile.webp` (the portrait), `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and `og-image.jpg` (the picture shown when the link is shared).
+In `assets/images/`: `profile.webp` (the portrait, with `profile.png` as the original) and `og-image.jpg` (the picture shown when the link is shared). In `assets/icons/`: `favicon.svg`, `favicon-32.png` and `apple-touch-icon.png`. `robots.txt` and `sitemap.xml` stay at the top level, where search engines look for them.
 
 ## Accessibility
 
