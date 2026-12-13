@@ -53,7 +53,7 @@ function renderDoc() {
     hd.firstElementChild.replaceWith(f);
   } else if (hd.firstElementChild.tagName !== 'IMG') {
     const i = new Image();
-    i.src = 'profile.webp';
+    i.src = 'assets/images/profile.webp';
     i.alt = 'Portrait of a woman in a white gown seated before towering stacks of old books';
     hd.firstElementChild.replaceWith(i);
   }
