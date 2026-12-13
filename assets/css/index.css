@@ -12,7 +12,6 @@ main > .card:has(#wall) {
   }
   > .meta {
     font-size: 1.05rem;
-    max-width: 60ch;
   }
 }
 /* the "Now on view" link repeats the feature below it, so it only shows when nothing is on view */
@@ -156,10 +155,19 @@ main > .card:has(.sec-now) #tonight {
       animation: lamp 2.4s ease-out infinite;
     }
   }
+  /* opening soon: solid burgundy (the colour for "not yet") with gold lettering and a still lamp */
   &.soon {
-    background: rgba(90, 31, 37, 0.35);
-    color: #f3e3df;
-    border-color: rgba(233, 201, 196, 0.3);
+    background: var(--burgundy);
+    color: var(--goldp);
+    border-color: rgba(240, 216, 144, 0.6);
+    box-shadow: 0 4px 14px -4px rgba(90, 31, 37, 0.9);
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1.5px solid var(--goldl);
+    }
   }
   &.later {
     color: var(--text2);
