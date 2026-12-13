@@ -6,6 +6,10 @@ import { createHash, timingSafeEqual, randomUUID } from 'node:crypto';
 
 const KEY = 'live';
 const MAX_PINS = 300;
+const MAX_LIST = 200;
+// Same rule as slug() in commons.js, so the chat link matches the site's film addresses
+const slug = t => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/&/g, ' and ').replace(/['\u2018\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const reply = (code, body) => new Response(JSON.stringify(body), {
   status: code,
   headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
@@ -20,7 +24,7 @@ const okClock = c => c === '' || (/^run\|/.test(c) && !isNaN(Date.parse(c.slice(
 const pad = n => String(Math.floor(n)).padStart(2, '0');
 const hms = s => `${pad(s / 3600)}:${pad(s % 3600 / 60)}:${pad(s % 60)}`;
 function chat(say, s, origin) {
-  const page = s.title ? `${origin}/screening.html?show=${encodeURIComponent(s.title)}` : origin;
+  const page = s.title ? `${origin}/screening.html?show=${slug(s.title)}` : origin;
   const film = s.title ? ` in "${s.title}"` : '';
   const [mode, val] = String(s.clock || '').split('|');
   let msg;
@@ -39,7 +43,7 @@ function chat(say, s, origin) {
 
 export default async req => {
   const store = getStore({ name: 'commons', consistency: 'strong' });
-  const read = async () => ({ clock: '', title: '', pins: [], ...((await store.get(KEY, { type: 'json' })) || {}) });
+  const read = async () => ({ clock: '', title: '', pins: [], cancelled: [], archived: [], ...((await store.get(KEY, { type: 'json' })) || {}) });
 
   if (req.method === 'GET') {
     const say = new URL(req.url).searchParams.get('say');
@@ -74,6 +78,25 @@ export default async req => {
     }
     case 'unpin':
       s.pins = s.pins.filter(p => p.id !== b.id); break;
+    // b.film is a screening key from the site ("film-title@2026-12-20"); b.on adds it to the list, false takes it off
+    case 'cancel':
+    case 'archive': {
+      const k = text(b.film, 240);
+      if (!k) return reply(400, { error: 'which film?' });
+      const list = b.action === 'cancel' ? 'cancelled' : 'archived';
+      const other = list === 'cancelled' ? 'archived' : 'cancelled';
+      s[list] = s[list].filter(x => x !== k);
+      if (b.on !== false) {
+        s[list] = [...s[list], k].slice(-MAX_LIST);
+        s[other] = s[other].filter(x => x !== k);
+        // a film that is cancelled or put away is no longer on view, and its clock stops
+        if (typeof b.title === 'string' && s.title.toLowerCase() === text(b.title, 200).toLowerCase()) {
+          s.title = '';
+          s.clock = '';
+        }
+      }
+      break;
+    }
     default:
       return reply(400, { error: 'unknown action' });
   }

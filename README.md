@@ -11,7 +11,7 @@ Each page is three files with the same name: the markup (`.html`), its styles (`
 | Page | What it is |
 | --- | --- |
 | `index` | The Gallery Wall: Now on View, Opening Soon, Future exhibitions and From the Archive. |
-| `screening` | A film's own page: the watch-party clock, where to watch, pinned links, notes, and the Host Desk (add `?host` to the address). |
+| `screening` | A film's own page: the watch-party clock, where to watch, pinned links, notes, and the Host Desk (add `?host` to the address). Film addresses use the title with dashes, e.g. `screening.html?show=fahrenheit-11-9`; older `%20` links still open the right film. |
 | `overlay` | OBS Browser Source: the watch-party clock. Options are listed at the top of `overlay.html`. |
 | `board` | OBS Browser Source: Where To Watch and the latest pinned links. Options are listed at the top of `board.html`. |
 
@@ -22,7 +22,7 @@ Each page is three files with the same name: the markup (`.html`), its styles (`
 
 ## Netlify functions (`netlify/functions/`)
 
-- `live.mjs`: stores the watch-party clock, the film on view and pinned links. The Host Desk changes them with the `HOST_PASSWORD` set in Netlify. It also answers the chat commands (`?say=clock`, `?say=now`).
+- `live.mjs`: stores the watch-party clock, the film on view, pinned links, and the weeks the host has cancelled or moved to the archive early (Host Desk, under This week). The Host Desk changes them with the `HOST_PASSWORD` set in Netlify. It also answers the chat commands (`?say=clock`, `?say=now`).
 - `film.js`: looks up a film's poster, description and where to watch on TMDB, plus its Rotten Tomatoes critics score and IMDb audience rating from OMDb. It needs `TMDB_TOKEN` and `OMDB_TOKEN` set in Netlify. Never put either key in the code: this repository is public.
 
 To set a score by hand, add a column headed **Rotten Tomatoes** (or **RT score**) to the Sheet and type the number, e.g. `91`. A typed score wins over the looked-up one.

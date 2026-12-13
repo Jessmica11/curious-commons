@@ -481,3 +481,21 @@ header.film h1 {
   height: 1px;
   background: linear-gradient(90deg, var(--line), transparent);
 }
+
+/* a cancelled week: burgundy, the colour for "not yet" */
+.called-off {
+  background: var(--leather);
+  border: 1px solid rgba(233, 201, 196, 0.35);
+  border-left: 4px solid var(--burgundy);
+  color: var(--text);
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  margin: 0 0 1rem;
+}
+.called-off a {
+  color: var(--goldl);
+}
+.host button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

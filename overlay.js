@@ -1,4 +1,14 @@
-import { $, LIVE_FN, S, parseSchedule, load, SCHEDULE_TAB, autoPick, when } from './commons.js';
+import {
+  $,
+  LIVE_FN,
+  S,
+  parseSchedule,
+  load,
+  SCHEDULE_TAB,
+  autoPick,
+  when,
+  applyLists
+} from './commons.js';
 
 const Q = new URLSearchParams(location.search);
 const POLL_MS = 3000; // how often to check the Host Desk; the seconds tick locally in between
@@ -54,6 +64,13 @@ async function poll() {
     if (r.ok) {
       const d = await r.json();
       if (d && !d.error) {
+        // a cancelled week is not "about to open", so the idle overlay names the next film instead
+        const lists = JSON.stringify([d.cancelled, d.archived]);
+        if (lists !== lastLists) {
+          lastLists = lists;
+          applyLists(d);
+          pickNext();
+        }
         const key = (d.clock || '') + '¦' + (d.title || '');
         if (key !== last) {
           last = key;
@@ -69,13 +86,18 @@ async function poll() {
   setTimeout(poll, POLL_MS);
 }
 // before the clock starts, name the film that is about to open, from the schedule (checked every 5 minutes)
+let lastLists = '';
+function pickNext() {
+  if (!S.rows.length) return;
+  S.liveTitle = '';
+  const n = autoPick();
+  nextFilm = n && when(n) === 'soon' ? n.title : '';
+  draw();
+}
 async function loadNext() {
   try {
     S.rows = parseSchedule(await load(SCHEDULE_TAB));
-    S.liveTitle = '';
-    const n = autoPick();
-    nextFilm = n && when(n) === 'soon' ? n.title : '';
-    draw();
+    pickNext();
   } catch (e) {}
   setTimeout(loadNext, 5 * 60 * 1000);
 }
