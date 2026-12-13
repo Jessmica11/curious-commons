@@ -28,7 +28,6 @@ _redirects       sends the old image addresses to their new home in assets/
 ## Shared files
 
 - `assets/css/commons.css`: the colours, fonts, cards, buttons, frames and checkout slip used on every page. Colours are named at the top (`--gold`, `--leather`, `--burgundy` and so on).
-- `assets/css/modern.css`: the 2026 gallery refresh (slim gilt frames, wall labels, the Now on View feature, glass cards, motion). It loads last on the Gallery Wall and film pages and only restyles; delete its `<link>` line in `index.html` and `screening.html` to go back to the classic look. The OBS overlays do not use it.
 - `assets/js/commons.js`: shared code. It reads the schedule from the Google Sheet, reads the live clock, film and pins from Netlify, and provides small helpers. Each page imports only the parts it uses, for example `import { $, el, S } from './commons.js';`. The Sheet ID and Twitch channel name are set at the top.
 
 ## Netlify functions (`netlify/functions/`)
